@@ -1,0 +1,23 @@
+{
+  "name": "Nomad Notice Board",
+  "short_name": "Nomad Notice Board",
+  "description": "A global community platform for digital nomads to share accommodations, co-working spaces, adventures, meetups, and opportunities around the world.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#d946ef",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
