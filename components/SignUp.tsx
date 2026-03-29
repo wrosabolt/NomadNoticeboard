@@ -95,7 +95,7 @@ export default function SignUp({ onClose, onSwitchToSignIn, onSuccess }: SignUpP
 
     setLoading(true);
 
-    const { error } = await signUp(
+    const { error, user } = await signUp(
       trimmedEmail,
       trimmedPassword,
       trimmedFullName,
@@ -108,26 +108,22 @@ export default function SignUp({ onClose, onSwitchToSignIn, onSuccess }: SignUpP
       return;
     }
 
-    if (avatarFile) {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const fileExt = avatarFile.name.split('.').pop();
-        const fileName = `${user.id}/avatar.${fileExt}`;
+    if (avatarFile && user) {
+      const fileExt = avatarFile.name.split('.').pop();
+      const fileName = `${user.id}/avatar.${fileExt}`;
 
-        const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(fileName, avatarFile, { upsert: true });
+
+      if (!uploadError) {
+        const { data: { publicUrl } } = supabase.storage
           .from('avatars')
-          .upload(fileName, avatarFile, { upsert: true });
+          .getPublicUrl(fileName);
 
-        if (!uploadError) {
-          const { data: { publicUrl } } = supabase.storage
-            .from('avatars')
-            .getPublicUrl(fileName);
-
-          await supabase
-            .from('profiles')
-            .update({ avatar_url: publicUrl })
-            .eq('id', user.id);
-        }
+        await supabase
+          .from('profiles')
+          .upsert({ id: user.id, avatar_url: publicUrl }, { onConflict: 'id' });
       }
     }
 

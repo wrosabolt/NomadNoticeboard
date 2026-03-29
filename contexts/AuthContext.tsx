@@ -10,7 +10,7 @@ interface AuthContextType {
   profile: Profile | null;
   session: Session | null;
   loading: boolean;
-  signUp: (email: string, password: string, fullName: string, username: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, fullName: string, username: string) => Promise<{ error: Error | null; user: import('@supabase/supabase-js').User | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -100,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signUp(email: string, password: string, fullName: string, username: string) {
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -112,9 +112,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (error) throw error;
-      return { error: null };
+      return { error: null, user: data.user };
     } catch (error) {
-      return { error: error as Error };
+      return { error: error as Error, user: null };
     }
   }
 
