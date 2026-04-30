@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { MapPin, User, LogIn, Home, Search, StickyNote, Menu, X } from 'lucide-react';
+import { MapPin, User, LogIn, Home, Search, StickyNote, Menu, X, BookOpen, Calendar } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import SignIn from './SignIn';
 import SignUp from './SignUp';
@@ -40,8 +40,12 @@ export default function Header() {
                   </h1>
                   <p className="text-xs text-gray-400 hidden sm:block font-sans">
                     {pathname === '/' && 'Discover. Connect. Explore.'}
+                    {pathname === '/start-here' && 'Start Here - Your Guide'}
                     {pathname === '/explore' && 'Exploring'}
                     {pathname === '/add' && 'Adding Location'}
+                    {pathname === '/events' && 'Events & Meetups'}
+                    {pathname.startsWith('/events/') && 'Event Details'}
+                    {pathname === '/create-event' && 'Creating an Event'}
                     {pathname === '/notice-board' && 'Notice Board'}
                     {pathname.startsWith('/notice-board/') && 'Notice Details'}
                   </p>
@@ -61,6 +65,17 @@ export default function Header() {
                   Home
                 </button>
                 <button
+                  onClick={() => router.push('/start-here')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all font-sans ${
+                    pathname === '/start-here'
+                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/30'
+                      : 'text-gray-300 hover:text-white hover:bg-emerald-900/30'
+                  }`}
+                >
+                  <BookOpen className="w-4 h-4" />
+                  Start Here
+                </button>
+                <button
                   onClick={() => router.push('/explore')}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all font-sans ${
                     pathname === '/explore'
@@ -70,6 +85,17 @@ export default function Header() {
                 >
                   <Search className="w-4 h-4" />
                   Explore
+                </button>
+                <button
+                  onClick={() => router.push('/events')}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all font-sans ${
+                    pathname.startsWith('/events') || pathname === '/create-event'
+                      ? 'bg-gradient-to-r from-green-600 to-teal-600 text-white shadow-lg shadow-green-500/30'
+                      : 'text-gray-300 hover:text-white hover:bg-green-900/30'
+                  }`}
+                >
+                  <Calendar className="w-4 h-4" />
+                  Events
                 </button>
                 <button
                   onClick={() => router.push('/notice-board')}
@@ -155,6 +181,20 @@ export default function Header() {
               </button>
               <button
                 onClick={() => {
+                  router.push('/start-here');
+                  setShowMobileMenu(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all font-sans ${
+                  pathname === '/start-here'
+                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg'
+                    : 'text-gray-300 hover:text-white hover:bg-gray-800/50'
+                }`}
+              >
+                <BookOpen className="w-5 h-5" />
+                <span>Start Here</span>
+              </button>
+              <button
+                onClick={() => {
                   router.push('/explore');
                   setShowMobileMenu(false);
                 }}
@@ -166,6 +206,20 @@ export default function Header() {
               >
                 <Search className="w-5 h-5" />
                 <span>Explore</span>
+              </button>
+              <button
+                onClick={() => {
+                  router.push('/events');
+                  setShowMobileMenu(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all font-sans ${
+                  pathname.startsWith('/events') || pathname === '/create-event'
+                    ? 'bg-gradient-to-r from-green-600 to-teal-600 text-white shadow-lg'
+                    : 'text-gray-300 hover:text-white hover:bg-gray-800/50'
+                }`}
+              >
+                <Calendar className="w-5 h-5" />
+                <span>Events</span>
               </button>
               <button
                 onClick={() => {

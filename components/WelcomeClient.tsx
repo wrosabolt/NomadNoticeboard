@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Plus, Compass, MapPin, Sparkles } from 'lucide-react';
+import { Search, Plus, Compass, MapPin, Sparkles, Calendar, StickyNote } from 'lucide-react';
 import Header from './Header';
 import SignIn from './SignIn';
 import SignUp from './SignUp';
@@ -33,6 +33,26 @@ export default function WelcomeClient() {
       return;
     }
     router.push('/add');
+  };
+
+  const handleCreateEventClick = () => {
+    if (!user) {
+      setRedirectPath('/create-event');
+      setShowSignIn(true);
+      return;
+    }
+    router.push('/create-event');
+  };
+
+  const handlePostNoticeClick = () => {
+    // Take the user to /notice-board with ?action=post so the post form
+    // auto-opens. Saves a click on top of the existing FAB.
+    if (!user) {
+      setRedirectPath('/notice-board?action=post');
+      setShowSignIn(true);
+      return;
+    }
+    router.push('/notice-board?action=post');
   };
 
   const handleSignInSuccess = () => {
@@ -69,26 +89,26 @@ export default function WelcomeClient() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 max-w-5xl mx-auto">
             <button
               onClick={handleFindClick}
-              className="group relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border-2 border-gray-700 hover:border-blue-500 rounded-2xl p-8 sm:p-12 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-blue-900/50"
+              className="group relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border-2 border-gray-700 hover:border-blue-500 rounded-2xl p-6 sm:p-8 lg:p-10 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-blue-900/50 text-left"
             >
               <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-cyan-600/10 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
 
               <div className="relative">
-                <div className="flex justify-center mb-6">
-                  <div className="bg-gradient-to-br from-blue-600 to-cyan-600 p-6 rounded-2xl shadow-lg group-hover:shadow-blue-500/50 transition-shadow">
-                    <Compass className="w-12 h-12 sm:w-16 sm:h-16 text-white" />
+                <div className="flex justify-center mb-5">
+                  <div className="bg-gradient-to-br from-blue-600 to-cyan-600 p-5 rounded-2xl shadow-lg group-hover:shadow-blue-500/50 transition-shadow">
+                    <Compass className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
                   </div>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-heading font-bold text-white mb-4">
-                  Find a Cool Nomad Suggestion
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-heading font-bold text-white mb-3 text-center">
+                  Find a Cool Nomad Location
                 </h2>
 
-                <p className="text-base sm:text-lg text-gray-300 font-sans mb-6">
-                  Discover amazing places, co-working spaces, accommodations, and events shared by fellow nomads around the world
+                <p className="text-sm sm:text-base text-gray-300 font-sans mb-5 text-center">
+                  Discover coworking spaces, accommodations, cafes, and more shared by nomads around the world.
                 </p>
 
                 <div className="flex items-center justify-center gap-2 text-blue-400 font-sans font-medium">
@@ -100,28 +120,84 @@ export default function WelcomeClient() {
 
             <button
               onClick={handleAddClick}
-              className="group relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border-2 border-gray-700 hover:border-cyan-500 rounded-2xl p-8 sm:p-12 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-cyan-900/50"
+              className="group relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border-2 border-gray-700 hover:border-cyan-500 rounded-2xl p-6 sm:p-8 lg:p-10 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-cyan-900/50 text-left"
             >
               <div className="absolute inset-0 bg-gradient-to-br from-cyan-600/10 to-blue-600/10 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
 
               <div className="relative">
-                <div className="flex justify-center mb-6">
-                  <div className="bg-gradient-to-br from-cyan-600 to-blue-600 p-6 rounded-2xl shadow-lg group-hover:shadow-cyan-500/50 transition-shadow">
-                    <MapPin className="w-12 h-12 sm:w-16 sm:h-16 text-white" />
+                <div className="flex justify-center mb-5">
+                  <div className="bg-gradient-to-br from-cyan-600 to-blue-600 p-5 rounded-2xl shadow-lg group-hover:shadow-cyan-500/50 transition-shadow">
+                    <MapPin className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
                   </div>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-heading font-bold text-white mb-4">
-                  Add a Cool Nomad Suggestion
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-heading font-bold text-white mb-3 text-center">
+                  Add a Cool Nomad Location
                 </h2>
 
-                <p className="text-base sm:text-lg text-gray-300 font-sans mb-6">
-                  Share your discoveries and help other digital nomads find incredible places and experiences
+                <p className="text-sm sm:text-base text-gray-300 font-sans mb-5 text-center">
+                  Share your discoveries and help other digital nomads find incredible places and experiences.
                 </p>
 
                 <div className="flex items-center justify-center gap-2 text-cyan-400 font-sans font-medium">
                   <Plus className="w-5 h-5" />
                   <span>Share a Location</span>
+                </div>
+              </div>
+            </button>
+
+            <button
+              onClick={handleCreateEventClick}
+              className="group relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border-2 border-gray-700 hover:border-green-500 rounded-2xl p-6 sm:p-8 lg:p-10 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-green-900/50 text-left"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-green-600/10 to-teal-600/10 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
+
+              <div className="relative">
+                <div className="flex justify-center mb-5">
+                  <div className="bg-gradient-to-br from-green-600 to-teal-600 p-5 rounded-2xl shadow-lg group-hover:shadow-green-500/50 transition-shadow">
+                    <Calendar className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
+                  </div>
+                </div>
+
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-heading font-bold text-white mb-3 text-center">
+                  Create an Event
+                </h2>
+
+                <p className="text-sm sm:text-base text-gray-300 font-sans mb-5 text-center">
+                  Online meetup, in-person meetup, or local event &mdash; rally the nomad community around what you&apos;re hosting.
+                </p>
+
+                <div className="flex items-center justify-center gap-2 text-green-400 font-sans font-medium">
+                  <Calendar className="w-5 h-5" />
+                  <span>Pick a Type &amp; Go</span>
+                </div>
+              </div>
+            </button>
+
+            <button
+              onClick={handlePostNoticeClick}
+              className="group relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border-2 border-gray-700 hover:border-yellow-500 rounded-2xl p-6 sm:p-8 lg:p-10 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-yellow-900/50 text-left"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-yellow-600/10 to-amber-600/10 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl"></div>
+
+              <div className="relative">
+                <div className="flex justify-center mb-5">
+                  <div className="bg-gradient-to-br from-yellow-600 to-amber-600 p-5 rounded-2xl shadow-lg group-hover:shadow-yellow-500/50 transition-shadow">
+                    <StickyNote className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
+                  </div>
+                </div>
+
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-heading font-bold text-white mb-3 text-center">
+                  Post a Notice
+                </h2>
+
+                <p className="text-sm sm:text-base text-gray-300 font-sans mb-5 text-center">
+                  Lost &amp; found, items for sale, services, accommodation swaps &mdash; pin it on the community board.
+                </p>
+
+                <div className="flex items-center justify-center gap-2 text-yellow-400 font-sans font-medium">
+                  <Plus className="w-5 h-5" />
+                  <span>Pin a Notice</span>
                 </div>
               </div>
             </button>

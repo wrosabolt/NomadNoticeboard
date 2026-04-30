@@ -5,11 +5,9 @@ import Header from './Header';
 import EnhancedSearchBar from './EnhancedSearchBar';
 import CategoryFilter from './CategoryFilter';
 import MapView from './MapView';
-import NoticeList from './NoticeList';
 import FloatingActionButton from './FloatingActionButton';
-import { useNotices } from '../hooks/useNotices';
 import { useLocations } from '../hooks/useLocations';
-import { useNoticeBoard } from '../hooks/useNoticeBoard';
+import { useEvents } from '../hooks/useEvents';
 import { useAuth } from '../contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { MapPin, Loader2, Lock } from 'lucide-react';
@@ -25,12 +23,13 @@ export default function ExploreClient() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [detectingLocation, setDetectingLocation] = useState(false);
 
-  const { notices, loading: noticesLoading, error: noticesError, refreshNotices } = useNotices('');
   const { locations, loading: locationsLoading, error: locationsError, refreshLocations } = useLocations('');
-  const { noticeItems, loading: noticeBoardLoading } = useNoticeBoard('');
+  // Events with venues (in-person + local) appear as green pins on the map.
+  // Online meetups are excluded inside MapView since they have no physical place.
+  const { events } = useEvents({ upcomingOnly: true });
 
-  const loading = noticesLoading || locationsLoading || noticeBoardLoading;
-  const error = noticesError || locationsError;
+  const loading = locationsLoading;
+  const error = locationsError;
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -74,38 +73,6 @@ export default function ExploreClient() {
 
     return result;
   }, [locations, activeCountry, activeCity, selectedCategories]);
-
-  // Filtered notices for the list (only notices with descriptions, not locations)
-  const filteredNotices = useMemo(() => {
-    let result = notices;
-
-    if (activeCountry && activeCity) {
-      result = result.filter(notice => {
-        const addressLower = notice.address?.toLowerCase() || '';
-        const locationNameLower = notice.location_name?.toLowerCase() || '';
-        const cityLower = activeCity.toLowerCase();
-        const countryLower = activeCountry.toLowerCase();
-
-        const matchesCity =
-          locationNameLower.includes(cityLower) ||
-          addressLower.includes(cityLower);
-
-        const matchesCountry = addressLower.includes(countryLower);
-
-        return matchesCity || matchesCountry;
-      });
-    }
-
-    if (selectedCategories.length > 0) {
-      result = result.filter(notice =>
-        notice.categories.some(cat => selectedCategories.includes(cat.slug))
-      );
-    }
-
-    return result
-      .filter(notice => notice.description && notice.description.trim().length > 0)
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  }, [notices, activeCountry, activeCity, selectedCategories]);
 
   async function detectUserLocation() {
     if (!navigator.geolocation) {
@@ -266,13 +233,11 @@ export default function ExploreClient() {
 
         <MapView
           locations={filteredLocations}
-          noticeBoard={noticeItems}
+          events={events}
           hasActiveSearch={!!(activeCountry || activeCity)}
           searchCity={activeCity}
           searchCountry={activeCountry}
         />
-
-        <NoticeList notices={filteredNotices} loading={loading} error={error} />
       </main>
 
       <FloatingActionButton onClick={handleAddLocation} />

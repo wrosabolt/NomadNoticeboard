@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
-import { LocationWithDetails } from '../types/database.types';
+import { LocationWithDetails, NomadEventWithDetails } from '../types/database.types';
 import { NoticeBoardItem } from '../hooks/useNoticeBoard';
 import { useRouter } from 'next/navigation';
 import { MapPin, Calendar, User, ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -10,6 +10,7 @@ import { MapPin, Calendar, User, ChevronLeft, ChevronRight, X } from 'lucide-rea
 interface MapViewProps {
   locations: LocationWithDetails[];
   noticeBoard?: NoticeBoardItem[];
+  events?: NomadEventWithDetails[];
   hasActiveSearch?: boolean;
   searchCity?: string;
   searchCountry?: string;
@@ -29,7 +30,7 @@ function formatRelativeTime(dateString: string): string {
   return `${Math.floor(diffInDays / 30)} month${Math.floor(diffInDays / 30) > 1 ? 's' : ''} ago`;
 }
 
-export default function MapView({ locations, noticeBoard = [], hasActiveSearch = false, searchCity = '', searchCountry = '' }: MapViewProps) {
+export default function MapView({ locations, noticeBoard = [], events = [], hasActiveSearch = false, searchCity = '', searchCountry = '' }: MapViewProps) {
   const router = useRouter();
   const mapRef = useRef<HTMLDivElement>(null);
   const googleMapRef = useRef<google.maps.Map | null>(null);
@@ -182,7 +183,14 @@ export default function MapView({ locations, noticeBoard = [], hasActiveSearch =
           shouldFitBounds = false;
           console.log('MapView: Map centered on search location, zoom set to 12');
 
-          if (locationsWithCoords.length === 0 && noticeBoard.filter(n => n.latitude && n.longitude).length === 0) {
+          const eventCount = events.filter(
+            e => (e.type === 'in_person_meetup' || e.type === 'local_event') && e.latitude && e.longitude
+          ).length;
+          if (
+            locationsWithCoords.length === 0 &&
+            noticeBoard.filter(n => n.latitude && n.longitude).length === 0 &&
+            eventCount === 0
+          ) {
             console.log('MapView: No markers to add, returning early');
             return;
           }
@@ -192,7 +200,16 @@ export default function MapView({ locations, noticeBoard = [], hasActiveSearch =
       }
     }
 
-    if (locationsWithCoords.length === 0 && noticeBoard.filter(n => n.latitude && n.longitude).length === 0) return;
+    const eventCountTotal = events.filter(
+      e => (e.type === 'in_person_meetup' || e.type === 'local_event') && e.latitude && e.longitude
+    ).length;
+    if (
+      locationsWithCoords.length === 0 &&
+      noticeBoard.filter(n => n.latitude && n.longitude).length === 0 &&
+      eventCountTotal === 0
+    ) {
+      return;
+    }
 
     const bounds = new google.maps.LatLngBounds();
 
@@ -301,8 +318,63 @@ export default function MapView({ locations, noticeBoard = [], hasActiveSearch =
       bounds.extend(position);
     });
 
-      if (shouldFitBounds && (locationsWithCoords.length > 0 || noticeBoardWithCoords.length > 0)) {
-        console.log('MapView: Fitting bounds for', locationsWithCoords.length, 'location(s) and', noticeBoardWithCoords.length, 'notice(s)');
+    // Event pins: green pushpins for in-person meetups and local events with
+    // valid coordinates. Online events have no physical place, so they're not
+    // pinned. Click navigates to the event's detail page.
+    const eventsWithCoords = events.filter(
+      (event) =>
+        (event.type === 'in_person_meetup' || event.type === 'local_event') &&
+        event.latitude !== null &&
+        event.longitude !== null &&
+        typeof event.latitude === 'number' &&
+        typeof event.longitude === 'number' &&
+        !isNaN(event.latitude) &&
+        !isNaN(event.longitude)
+    );
+
+    eventsWithCoords.forEach((event) => {
+      const position = {
+        lat: event.latitude!,
+        lng: event.longitude!,
+      };
+
+      const eventPinIcon = {
+        path: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z',
+        fillColor: '#10b981',
+        fillOpacity: 1,
+        strokeColor: '#ffffff',
+        strokeWeight: 2,
+        scale: 1.5,
+        anchor: new google.maps.Point(12, 22),
+      };
+
+      const startStr = new Date(event.start_at).toLocaleString(undefined, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+      const tooltip = `${event.title} • ${startStr}`;
+
+      const marker = new google.maps.Marker({
+        position,
+        map: googleMapRef.current!,
+        title: tooltip,
+        icon: eventPinIcon,
+        zIndex: 18,
+      });
+
+      marker.addListener('click', () => {
+        router.push(`/events/${event.id}`);
+      });
+
+      markersRef.current.push(marker);
+      bounds.extend(position);
+    });
+
+      if (shouldFitBounds && (locationsWithCoords.length > 0 || noticeBoardWithCoords.length > 0 || eventsWithCoords.length > 0)) {
+        console.log('MapView: Fitting bounds for', locationsWithCoords.length, 'location(s),', noticeBoardWithCoords.length, 'notice(s),', eventsWithCoords.length, 'event(s)');
         googleMapRef.current!.fitBounds(bounds);
 
         google.maps.event.addListenerOnce(googleMapRef.current!, 'bounds_changed', () => {
@@ -319,7 +391,7 @@ export default function MapView({ locations, noticeBoard = [], hasActiveSearch =
     };
 
     addMarkers();
-  }, [locations, noticeBoard, isLoading, hasActiveSearch, searchCity, searchCountry]);
+  }, [locations, noticeBoard, events, isLoading, hasActiveSearch, searchCity, searchCountry]);
 
   const handleCardClick = () => {
     if (hoveredLocation) {

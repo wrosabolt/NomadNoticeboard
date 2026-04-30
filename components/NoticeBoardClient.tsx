@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Header from './Header';
 import NoticeBoardSearchBar from './NoticeBoardSearchBar';
 import PostItNoticeCard from './PostItNoticeCard';
@@ -25,8 +25,9 @@ function formatRelativeTime(dateString: string): string {
   return `${Math.floor(diffInDays / 30)} month${Math.floor(diffInDays / 30) > 1 ? 's' : ''} ago`;
 }
 
-export default function NoticeBoardClient() {
+function NoticeBoardClientInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, loading: authLoading } = useAuth();
   const [showAddNotice, setShowAddNotice] = useState(false);
   const [city, setCity] = useState('');
@@ -43,6 +44,16 @@ export default function NoticeBoardClient() {
       router.push('/');
     }
   }, [user, authLoading, router]);
+
+  // Auto-open the "Post a Notice" form when arriving from the home page card
+  // via /notice-board?action=post. Strips the query param afterward so a
+  // refresh doesn't re-trigger it.
+  useEffect(() => {
+    if (!authLoading && user && searchParams?.get('action') === 'post') {
+      setShowAddNotice(true);
+      router.replace('/notice-board');
+    }
+  }, [authLoading, user, searchParams, router]);
 
   const filteredNotices = useMemo(() => {
     return noticeItems;
@@ -205,5 +216,13 @@ export default function NoticeBoardClient() {
         />
       )}
     </div>
+  );
+}
+
+export default function NoticeBoardClient() {
+  return (
+    <Suspense fallback={null}>
+      <NoticeBoardClientInner />
+    </Suspense>
   );
 }

@@ -304,6 +304,11 @@ export default function AddLocation({ onClose, onSuccess }: AddLocationProps) {
                 placeholder="e.g., Jl. Monkey Forest, Ubud, Bali, Indonesia"
               />
             </div>
+            <p className="text-xs text-cyan-300/80 mt-2 font-sans">
+              <strong>Tip:</strong> Include the city and country in your address (e.g.{' '}
+              <em>&quot;Nimman Rd Lane 9, Chiang Mai, Thailand&quot;</em>). This helps the map find your
+              location and lets fellow nomads search for it by city.
+            </p>
           </div>
 
           <div>
