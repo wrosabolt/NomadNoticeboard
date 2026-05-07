@@ -3,14 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Users, MapPin, FileText, Calendar, MessageSquare, TrendingUp } from 'lucide-react';
+import { Users, MapPin, StickyNote, Calendar, TrendingUp } from 'lucide-react';
 
 interface Stats {
   totalUsers: number;
   totalLocations: number;
   totalNotices: number;
   totalEvents: number;
-  totalMeetups: number;
   recentActivity: number;
 }
 
@@ -21,7 +20,6 @@ export default function OverviewStats() {
     totalLocations: 0,
     totalNotices: 0,
     totalEvents: 0,
-    totalMeetups: 0,
     recentActivity: 0,
   });
   const [loading, setLoading] = useState(true);
@@ -32,26 +30,45 @@ export default function OverviewStats() {
 
   const fetchStats = async () => {
     try {
-      const [usersRes, locationsRes, noticesRes] = await Promise.all([
+      // Counts from the live tables. Notice the count for "Notices" pulls from
+      // notice_board (the post-it board users actually post to), not the
+      // legacy notices table. Events count includes all three event types
+      // (online_meetup / in_person_meetup / local_event).
+      const [usersRes, locationsRes, noticeBoardRes, eventsRes] = await Promise.all([
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
-        supabase.from('locations').select('id', { count: 'exact', head: true }),
-        supabase.from('notices').select('id', { count: 'exact', head: true }),
+        supabase.from('locations').select('id', { count: 'exact', head: true }).eq('is_active', true),
+        supabase.from('notice_board').select('id', { count: 'exact', head: true }).eq('is_active', true),
+        supabase.from('events').select('id', { count: 'exact', head: true }).eq('is_active', true),
       ]);
 
+      // Recent activity (last 7 days) across notice_board + events + locations
+      // - the three things users actively create.
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-      const { count: recentCount } = await supabase
-        .from('notices')
-        .select('id', { count: 'exact', head: true })
-        .gte('created_at', sevenDaysAgo.toISOString());
+      const sevenDaysAgoIso = sevenDaysAgo.toISOString();
+
+      const [recentNotices, recentEvents, recentLocations] = await Promise.all([
+        supabase
+          .from('notice_board')
+          .select('id', { count: 'exact', head: true })
+          .gte('created_at', sevenDaysAgoIso),
+        supabase
+          .from('events')
+          .select('id', { count: 'exact', head: true })
+          .gte('created_at', sevenDaysAgoIso),
+        supabase
+          .from('locations')
+          .select('id', { count: 'exact', head: true })
+          .gte('created_at', sevenDaysAgoIso),
+      ]);
 
       setStats({
         totalUsers: usersRes.count || 0,
         totalLocations: locationsRes.count || 0,
-        totalNotices: noticesRes.count || 0,
-        totalEvents: 0,
-        totalMeetups: 0,
-        recentActivity: recentCount || 0,
+        totalNotices: noticeBoardRes.count || 0,
+        totalEvents: eventsRes.count || 0,
+        recentActivity:
+          (recentNotices.count || 0) + (recentEvents.count || 0) + (recentLocations.count || 0),
       });
     } catch (error) {
       console.error('Error fetching stats:', error);
@@ -82,29 +99,20 @@ export default function OverviewStats() {
     {
       name: 'Notices',
       value: stats.totalNotices,
-      icon: FileText,
-      color: 'bg-purple-500',
-      textColor: 'text-purple-600',
-      bgColor: 'bg-purple-50',
-      link: '/admin/notices',
+      icon: StickyNote,
+      color: 'bg-yellow-500',
+      textColor: 'text-yellow-600',
+      bgColor: 'bg-yellow-50',
+      link: '/admin/notice-board',
     },
     {
       name: 'Events',
       value: stats.totalEvents,
       icon: Calendar,
-      color: 'bg-orange-500',
-      textColor: 'text-orange-600',
-      bgColor: 'bg-orange-50',
+      color: 'bg-emerald-500',
+      textColor: 'text-emerald-600',
+      bgColor: 'bg-emerald-50',
       link: '/admin/events',
-    },
-    {
-      name: 'Meetups',
-      value: stats.totalMeetups,
-      icon: MessageSquare,
-      color: 'bg-pink-500',
-      textColor: 'text-pink-600',
-      bgColor: 'bg-pink-50',
-      link: '/admin/meetups',
     },
     {
       name: 'Recent Activity (7d)',

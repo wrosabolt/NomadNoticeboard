@@ -9,7 +9,9 @@ export default function AdminEventsPage() {
         <div className="space-y-6">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Events Management</h1>
-            <p className="text-gray-600">Manage community events (Coming Soon).</p>
+            <p className="text-gray-600">
+              Manage every event hosted by the community &mdash; online meetups, in-person meetups, and local events. Filter by type, search, and remove anything that doesn&apos;t belong.
+            </p>
           </div>
           <EventsManagement />
         </div>

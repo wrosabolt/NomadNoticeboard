@@ -7,9 +7,7 @@ import {
   LayoutDashboard,
   Users,
   MapPin,
-  FileText,
   Calendar,
-  MessageSquare,
   Menu,
   X,
   Home,
@@ -21,14 +19,17 @@ interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
+// Note: the legacy /admin/notices page (different from Notice Board) and the
+// /admin/meetups page are intentionally removed from the nav. Meetups are now
+// a TYPE of event (online_meetup, in_person_meetup, local_event) and are all
+// managed under /admin/events. The legacy notices admin shows the unused
+// `notices` table; the user-facing post-it board lives at /admin/notice-board.
 const navigationItems = [
   { name: 'Overview', href: '/admin/dashboard', icon: LayoutDashboard },
   { name: 'Users', href: '/admin/users', icon: Users },
   { name: 'Locations', href: '/admin/locations', icon: MapPin },
-  { name: 'Notices', href: '/admin/notices', icon: FileText },
   { name: 'Notice Board', href: '/admin/notice-board', icon: StickyNote },
   { name: 'Events', href: '/admin/events', icon: Calendar },
-  { name: 'Meetups', href: '/admin/meetups', icon: MessageSquare },
   { name: 'Compress Images', href: '/admin/compress-images', icon: ImageIcon },
 ];
 
