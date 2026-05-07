@@ -121,7 +121,7 @@ export default function OverviewStats() {
       color: 'bg-teal-500',
       textColor: 'text-teal-600',
       bgColor: 'bg-teal-50',
-      link: null,
+      link: '/admin/recent-activity',
     },
   ];
 
