@@ -216,6 +216,13 @@ export default function UserGuideContent() {
               items for sale, services offered, accommodation swaps, and general announcements. Think of it
               as a post-it note board at your local cafe, but for the global nomad community.
             </p>
+            <div className="bg-yellow-900/20 border border-yellow-500/40 rounded-lg p-3 mb-3">
+              <p className="text-yellow-200 text-sm">
+                <strong>Heads up:</strong> notices are <strong>automatically removed after 60 days</strong>
+                (along with any photos) to keep the board fresh and relevant. If yours is still relevant
+                after that, just post it again. Full details further down.
+              </p>
+            </div>
             <ul className="space-y-2 text-gray-300 text-sm">
               <li className="flex items-start gap-2">
                 <span className="text-yellow-400 mt-1">•</span>
@@ -312,6 +319,16 @@ export default function UserGuideContent() {
               Access your posted notices through your profile. You can edit notice details, update photos,
               modify contact information, or delete notices when they&apos;re no longer relevant. Keep your
               notices up-to-date to help the community stay informed.
+            </p>
+          </div>
+          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
+            <h4 className="font-semibold text-white mb-2">Automatic Cleanup</h4>
+            <p className="text-gray-300 text-sm leading-relaxed">
+              To keep the Notice Board fresh and relevant, posts are <strong>automatically deleted 60 days
+              after they&apos;re posted</strong>, including any photos attached. Notices are time-sensitive
+              by nature (lost things get found, items get sold, services move on), so this stops the board
+              from filling up with stale posts and removes old contact details from the database. If your
+              notice is still relevant after that, just post it again.
             </p>
           </div>
           <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-3">

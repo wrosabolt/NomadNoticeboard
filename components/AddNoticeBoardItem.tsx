@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { X, AlertCircle, Loader2, Mail, Phone, MessageSquare, Camera, Trash2 } from 'lucide-react';
+import { X, AlertCircle, Loader2, Mail, Phone, MessageSquare, Camera, Trash2, Clock } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { compressImage } from '../utils/imageCompression';
@@ -210,6 +210,24 @@ export default function AddNoticeBoardItem({ onClose, onSuccess }: AddNoticeBoar
         </div>
 
         <div className="p-6">
+          {/* 60-day expiry notice — shown to every poster so they know their
+              notice (and any uploaded photos) are temporary. */}
+          <div className="bg-yellow-900/20 border border-yellow-500/40 rounded-lg p-4 mb-6">
+            <div className="flex items-start gap-3">
+              <Clock className="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="text-yellow-200 text-sm font-medium mb-1">
+                  Notices expire after 60 days
+                </p>
+                <p className="text-yellow-300/80 text-xs leading-relaxed">
+                  To keep the Notice Board fresh, your notice and any photos you upload will be
+                  automatically removed 60 days after posting. If it&apos;s still relevant after that,
+                  just post it again.
+                </p>
+              </div>
+            </div>
+          </div>
+
           {errors.length > 0 && (
             <div className="bg-red-900/20 border border-red-900 rounded-lg p-4 mb-6">
               <div className="flex items-start space-x-3">
